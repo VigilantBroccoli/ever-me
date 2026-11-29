@@ -1,0 +1,31 @@
+
+name: Ever Me Database Health Check
+
+on:
+  schedule:
+    - cron: '23 2,14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Check Supabase database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          set -e
+          curl --fail --silent --show-error \
+            --max-time 30 \
+            -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/health_check" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo
